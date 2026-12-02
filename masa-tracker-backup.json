@@ -1,0 +1,305 @@
+{
+ "asOf": "2026-12-01",
+ "reports": [],
+ "tasks": [
+  {
+   "id": "0oydmu",
+   "name": "Mobilisation & Site Setup",
+   "pkg": "Civil",
+   "ps": "2026-06-01",
+   "pf": "2026-06-30",
+   "pct": 100,
+   "crit": true
+  },
+  {
+   "id": "bf3odm",
+   "name": "Demolition & Strip-out",
+   "pkg": "Civil",
+   "ps": "2026-06-15",
+   "pf": "2026-07-31",
+   "pct": 100,
+   "crit": false
+  },
+  {
+   "id": "0rkq34",
+   "name": "Structural Strengthening",
+   "pkg": "Civil",
+   "ps": "2026-07-15",
+   "pf": "2026-09-30",
+   "pct": 100,
+   "crit": true
+  },
+  {
+   "id": "hro7p9",
+   "name": "Masonry & Plastering",
+   "pkg": "Civil",
+   "ps": "2026-09-01",
+   "pf": "2026-11-15",
+   "pct": 90,
+   "crit": false
+  },
+  {
+   "id": "jvatpe",
+   "name": "Waterproofing & Screed",
+   "pkg": "Civil",
+   "ps": "2026-10-01",
+   "pf": "2026-11-30",
+   "pct": 100,
+   "crit": false
+  },
+  {
+   "id": "fge36m",
+   "name": "MEP First Fix",
+   "pkg": "MEP/HVAC",
+   "ps": "2026-08-15",
+   "pf": "2026-12-31",
+   "pct": 65,
+   "crit": true
+  },
+  {
+   "id": "3nu25y",
+   "name": "HVAC Ducting & Chillers",
+   "pkg": "MEP/HVAC",
+   "ps": "2026-10-01",
+   "pf": "2027-01-31",
+   "pct": 40,
+   "crit": true
+  },
+  {
+   "id": "503r9i",
+   "name": "Facade & Glazing",
+   "pkg": "Civil",
+   "ps": "2026-09-15",
+   "pf": "2027-01-15",
+   "pct": 55,
+   "crit": true
+  },
+  {
+   "id": "rktq0f",
+   "name": "False Ceiling & Drywall",
+   "pkg": "Interior",
+   "ps": "2026-11-01",
+   "pf": "2027-02-15",
+   "pct": 20,
+   "crit": false
+  },
+  {
+   "id": "mj82s1",
+   "name": "Flooring (Stone/Tile)",
+   "pkg": "Interior",
+   "ps": "2026-11-15",
+   "pf": "2027-03-15",
+   "pct": 10,
+   "crit": false
+  },
+  {
+   "id": "r78o0h",
+   "name": "Lobby & F&B Fit-out",
+   "pkg": "Interior",
+   "ps": "2026-11-20",
+   "pf": "2027-04-10",
+   "pct": 0,
+   "crit": false
+  },
+  {
+   "id": "6nhyd1",
+   "name": "Millwork & Joinery",
+   "pkg": "Millwork",
+   "ps": "2026-12-15",
+   "pf": "2027-04-15",
+   "pct": 0,
+   "crit": false
+  },
+  {
+   "id": "77hi66",
+   "name": "Guest Room FF&E",
+   "pkg": "FF&E",
+   "ps": "2027-01-15",
+   "pf": "2027-04-30",
+   "pct": 0,
+   "crit": false
+  },
+  {
+   "id": "iet2em",
+   "name": "Testing & Commissioning",
+   "pkg": "MEP/HVAC",
+   "ps": "2027-03-01",
+   "pf": "2027-05-10",
+   "pct": 0,
+   "crit": true
+  },
+  {
+   "id": "ydy9ox",
+   "name": "Snagging & Handover",
+   "pkg": "Civil",
+   "ps": "2027-05-01",
+   "pf": "2027-05-31",
+   "pct": 0,
+   "crit": true
+  }
+ ],
+ "boq": [
+  {
+   "id": "ric3wd",
+   "item": "Civil & Structural",
+   "pkg": "Civil",
+   "sanc": 8,
+   "spent": 6.9,
+   "comm": 0.6,
+   "vo": 0.2
+  },
+  {
+   "id": "lhsuqu",
+   "item": "Masonry & Finishes",
+   "pkg": "Civil",
+   "sanc": 3,
+   "spent": 2.4,
+   "comm": 0.3,
+   "vo": 0.05
+  },
+  {
+   "id": "ck3edk",
+   "item": "Facade & Glazing",
+   "pkg": "Facade",
+   "sanc": 4.5,
+   "spent": 2,
+   "comm": 1.9,
+   "vo": 0.15
+  },
+  {
+   "id": "2qkn37",
+   "item": "Electrical",
+   "pkg": "MEP",
+   "sanc": 4.5,
+   "spent": 2.1,
+   "comm": 1.6,
+   "vo": 0.1
+  },
+  {
+   "id": "ztatu6",
+   "item": "HVAC",
+   "pkg": "MEP",
+   "sanc": 4,
+   "spent": 1.3,
+   "comm": 1.8,
+   "vo": 0
+  },
+  {
+   "id": "wuc4fr",
+   "item": "Plumbing & Fire",
+   "pkg": "MEP",
+   "sanc": 2.5,
+   "spent": 1,
+   "comm": 0.9,
+   "vo": 0.05
+  },
+  {
+   "id": "orxbci",
+   "item": "Interior Fit-out & Ceiling",
+   "pkg": "Interior",
+   "sanc": 4,
+   "spent": 0.9,
+   "comm": 1.7,
+   "vo": 0.1
+  },
+  {
+   "id": "qjn36x",
+   "item": "Millwork & Joinery",
+   "pkg": "Millwork",
+   "sanc": 3,
+   "spent": 0.3,
+   "comm": 1.6,
+   "vo": 0
+  },
+  {
+   "id": "3qts3i",
+   "item": "FF&E",
+   "pkg": "FF&E",
+   "sanc": 2,
+   "spent": 0.1,
+   "comm": 0.8,
+   "vo": 0
+  },
+  {
+   "id": "w2scor",
+   "item": "Prelims & Contingency",
+   "pkg": "General",
+   "sanc": 0.5,
+   "spent": 0.2,
+   "comm": 0,
+   "vo": 0
+  }
+ ],
+ "cons": [
+  {
+   "id": "yayolc",
+   "name": "Shree Structures Pvt Ltd",
+   "trade": "Civil",
+   "value": 9.5,
+   "billed": 7.2,
+   "ra": 0.62,
+   "status": "Under Verification",
+   "ret": 5
+  },
+  {
+   "id": "kxps8e",
+   "name": "Glazetech Facades",
+   "trade": "Facade",
+   "value": 4.2,
+   "billed": 2,
+   "ra": 0.4,
+   "status": "Submitted",
+   "ret": 5
+  },
+  {
+   "id": "oo6i02",
+   "name": "Powerline Electricals",
+   "trade": "Electrical",
+   "value": 4.3,
+   "billed": 2.2,
+   "ra": 0.35,
+   "status": "Approved",
+   "ret": 5
+  },
+  {
+   "id": "peqhlq",
+   "name": "CoolAir HVAC Systems",
+   "trade": "HVAC",
+   "value": 3.8,
+   "billed": 1.3,
+   "ra": 0.3,
+   "status": "Draft",
+   "ret": 5
+  },
+  {
+   "id": "natiuz",
+   "name": "Aqua Fire Engineers",
+   "trade": "Plumbing & Fire",
+   "value": 2.4,
+   "billed": 1,
+   "ra": 0.2,
+   "status": "Paid",
+   "ret": 5
+  },
+  {
+   "id": "m74g0l",
+   "name": "Elite Interiors",
+   "trade": "Interior",
+   "value": 3.9,
+   "billed": 0.9,
+   "ra": 0.28,
+   "status": "Submitted",
+   "ret": 5
+  },
+  {
+   "id": "rphgq9",
+   "name": "Woodcraft Millwork",
+   "trade": "Millwork",
+   "value": 2.8,
+   "billed": 0.3,
+   "ra": 0,
+   "status": "Draft",
+   "ret": 5
+  }
+ ]
+}

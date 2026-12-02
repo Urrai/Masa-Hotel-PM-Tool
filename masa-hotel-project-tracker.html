@@ -1,0 +1,169 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="color-scheme" content="light"><title>Masa Hotel – Construction Project Tracker</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f8fafc;--card:#fff;--bd:#e2e8f0;--tx:#0f172a;--mu:#64748b;--ac:#4f46e5;--ok:#059669;--wn:#d97706;--er:#dc2626}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+.w{max-width:1280px;margin:0 auto;padding:16px}h1{font-size:20px;margin:0}h3{margin:0 0 10px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px}
+.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:12px}
+.chips span{display:inline-block;background:#eef2ff;color:#3730a3;border-radius:99px;padding:2px 10px;font-size:12px;margin:4px 4px 0 0}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+button,.btn,select,input{font:inherit}
+button,.btn{background:#fff;border:1px solid var(--bd);border-radius:8px;padding:6px 12px;cursor:pointer;color:var(--tx)}
+button:hover,.btn:hover{background:#f1f5f9}button.p{background:var(--ac);color:#fff;border-color:var(--ac)}button.p:hover{background:#4338ca}
+input,select{border:1px solid var(--bd);border-radius:8px;padding:6px 8px;background:#fff;color:var(--tx);max-width:100%}
+.grid{display:grid;gap:12px}.k4{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}.g2{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+.kv{font-size:26px;font-weight:700}.mu{color:var(--mu);font-size:12px}
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--bd);margin:16px 0}
+.tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;white-space:nowrap}.tabs .on{border-color:var(--ac);color:var(--ac);font-weight:600}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:760px}th,td{padding:8px;text-align:left;border-bottom:1px solid var(--bd);white-space:nowrap}th{font-size:12px;color:var(--mu);font-weight:600}
+.b{border-radius:99px;padding:2px 9px;font-size:11px;font-weight:600}.good{background:#d1fae5;color:#065f46}.warn{background:#fef3c7;color:#92400e}.bad{background:#fee2e2;color:#991b1b}.neu{background:#e2e8f0;color:#334155}
+.pb{height:6px;background:#e2e8f0;border-radius:9px;min-width:80px}.pb i{display:block;height:100%;background:var(--ac);border-radius:9px}
+.mask{position:fixed;inset:0;background:#0f172a66;display:none;align-items:center;justify-content:center;z-index:9;padding:12px}.mask.s{display:flex}
+.mod{background:#fff;border-radius:14px;padding:20px;width:720px;max-width:100%;max-height:90vh;overflow:auto}
+.fr{display:grid;grid-template-columns:150px 1fr;gap:8px;margin:6px 0;align-items:center}
+pre{white-space:pre-wrap;font:13px/1.6 ui-monospace,Menlo,monospace;margin:0}.pos{color:var(--ok)}.neg{color:var(--er)}
+@media print{.np{display:none!important}body{background:#fff}.card{border:0}}
+</style></head><body><div class="w">
+<div class="top np"><div><h1>🏗️ Masa Hotel – Construction Project Tracker</h1><div class="chips"><span>Andheri, Mumbai</span><span>₹36.00 Cr Budget</span><span>10 Lac Sq.Ft.</span><span>Civil &amp; Interior Turnkey</span></div></div>
+<div>As-of date <input type="date" id="asof" onchange="S.asOf=this.value;save()"></div></div>
+<div class="card bar np"><b>Import</b><label class="btn">Upload .xlsx / .csv / .json / .xml<input type="file" hidden accept=".xlsx,.xls,.csv,.json,.xml" onchange="pick(this.files[0]);this.value=''"></label>
+<button onclick="tplX()">⬇ Excel template</button><button onclick="tplC()">⬇ CSV sample</button><span style="flex:1"></span>
+<button onclick="bak()">Backup JSON</button><label class="btn">Restore<input type="file" hidden accept=".json" onchange="pick(this.files[0]);this.value=''"></label><button onclick="if(confirm('Reset to demo data?')){S=demo();save()}">Demo data</button><button onclick="if(confirm('Start blank project?')){S=blank();save()}">Start blank</button></div>
+<div id="kp" class="grid k4"></div>
+<div class="tabs np" id="tb"></div><div id="main"></div></div>
+<div class="mask" id="md"><div class="mod" id="mb"></div></div>
+<script>
+const $=s=>document.querySelector(s),K='masa_tracker_v1',uid=()=>Math.random().toString(36).slice(2,8);
+const pd=s=>new Date(s+'T00:00:00'),iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const dd=(a,b)=>Math.round((pd(b)-pd(a))/864e5),add=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return iso(d)};
+const cl=(x,a=0,b=100)=>Math.max(a,Math.min(b,x)),f=(x,n=2)=>(+x||0).toFixed(n),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const RA=['Draft','Submitted','Under Verification','Approved','Paid'],PEND=RA.slice(0,3);
+const T=(name,pkg,ps,pf,pct,crit)=>({id:uid(),name,pkg,ps,pf,pct,crit:!!crit});
+const B=(item,pkg,sanc,spent,comm,vo)=>({id:uid(),item,pkg,sanc,spent,comm,vo});
+const C=(name,trade,value,billed,ra,status,ret)=>({id:uid(),name,trade,value,billed,ra,status,ret});
+const today=()=>iso(new Date());
+function demo(){return{asOf:'2026-12-01',reports:[],tasks:[T('Mobilisation & Site Setup','Civil','2026-06-01','2026-06-30',100,1),T('Demolition & Strip-out','Civil','2026-06-15','2026-07-31',100),T('Structural Strengthening','Civil','2026-07-15','2026-09-30',100,1),T('Masonry & Plastering','Civil','2026-09-01','2026-11-15',90),T('Waterproofing & Screed','Civil','2026-10-01','2026-11-30',100),T('MEP First Fix','MEP/HVAC','2026-08-15','2026-12-31',65,1),T('HVAC Ducting & Chillers','MEP/HVAC','2026-10-01','2027-01-31',40,1),T('Facade & Glazing','Civil','2026-09-15','2027-01-15',55,1),T('False Ceiling & Drywall','Interior','2026-11-01','2027-02-15',20),T('Flooring (Stone/Tile)','Interior','2026-11-15','2027-03-15',10),T('Lobby & F&B Fit-out','Interior','2026-11-20','2027-04-10',0),T('Millwork & Joinery','Millwork','2026-12-15','2027-04-15',0),T('Guest Room FF&E','FF&E','2027-01-15','2027-04-30',0),T('Testing & Commissioning','MEP/HVAC','2027-03-01','2027-05-10',0,1),T('Snagging & Handover','Civil','2027-05-01','2027-05-31',0,1)],
+boq:[B('Civil & Structural','Civil',8,6.9,.6,.2),B('Masonry & Finishes','Civil',3,2.4,.3,.05),B('Facade & Glazing','Facade',4.5,2,1.9,.15),B('Electrical','MEP',4.5,2.1,1.6,.1),B('HVAC','MEP',4,1.3,1.8,0),B('Plumbing & Fire','MEP',2.5,1,.9,.05),B('Interior Fit-out & Ceiling','Interior',4,.9,1.7,.1),B('Millwork & Joinery','Millwork',3,.3,1.6,0),B('FF&E','FF&E',2,.1,.8,0),B('Prelims & Contingency','General',.5,.2,0,0)],
+cons:[C('Shree Structures Pvt Ltd','Civil',9.5,7.2,.62,'Under Verification',5),C('Glazetech Facades','Facade',4.2,2,.4,'Submitted',5),C('Powerline Electricals','Electrical',4.3,2.2,.35,'Approved',5),C('CoolAir HVAC Systems','HVAC',3.8,1.3,.3,'Draft',5),C('Aqua Fire Engineers','Plumbing & Fire',2.4,1,.2,'Paid',5),C('Elite Interiors','Interior',3.9,.9,.28,'Submitted',5),C('Woodcraft Millwork','Millwork',2.8,.3,0,'Draft',5)]}}
+const blank=()=>({asOf:today(),reports:[],tasks:[],boq:[],cons:[]});
+let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}S=S||demo();
+let tab='ov',F={q:'',st:'',cr:false};
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}render()}
+
+/* ---------- Engine ---------- */
+function calc(){const a=S.asOf;let W=0,pv=0,ev=0;
+const t=S.tasks.map(x=>{const dur=Math.max(1,dd(x.ps,x.pf)),exp=cl(dd(x.ps,a)/dur*100),gap=exp-x.pct,vd=Math.round((x.pct-exp)/100*dur);let st='On Track';
+if(x.pct>=100)st='Complete';else if(x.pct==0&&dd(x.ps,a)>0)st='Not Started (Past Start)';else if(gap>=5)st=x.crit?'At Risk (Critical)':'Behind';else if(gap<=-5)st='Ahead';
+W+=dur;pv+=exp*dur;ev+=x.pct*dur;return{...x,dur,exp,vd,st}});
+const prog=W?ev/W:0,plan=W?pv/W:0,spi=pv?ev/pv:1,sum=k=>S.boq.reduce((s,x)=>s+(+x[k]||0),0);
+const sanc=sum('sanc'),spent=sum('spent'),comm=sum('comm'),vo=sum('vo'),fc=spent+comm+vo,cpi=spent?(sanc*prog/100)/spent:1;
+const end=t.length?t.map(x=>x.pf).sort().pop():a,rem=dd(a,end),proj=rem>0&&spi>0?add(a,Math.round(rem/spi)):end,slip=dd(end,proj);
+const late=t.filter(x=>/Behind|Risk|Not Started/.test(x.st)).sort((p,q)=>p.vd-q.vd),pend=S.cons.filter(c=>PEND.includes(c.status));
+return{t,prog,plan,spi,sanc,spent,comm,vo,fc,cpi,end,proj,slip,late,pend,pendV:pend.reduce((s,c)=>s+(+c.ra||0),0),ret:S.cons.reduce((s,c)=>s+c.billed*c.ret/100,0),act:S.cons.filter(c=>c.billed<c.value).length,crit:late.filter(x=>x.crit)}}
+const bc=s=>/Complete|Ahead|On Track/.test(s)?'good':/Critical|Past/.test(s)?'bad':'warn';
+
+/* ---------- Charts ---------- */
+function scurve(m){const s=S.tasks.map(x=>x.ps).sort()[0],e=m.end;if(!s)return'';const W=m.t.reduce((a,x)=>a+x.dur,0),n=12,N=dd(s,e)||1;
+const pt=i=>{const d=add(s,Math.round(N*i/n));return[i/n,m.t.reduce((a,x)=>a+cl(dd(x.ps,d)/x.dur*100)*x.dur,0)/W]};
+const X=v=>40+v*520,Y=v=>170-v*1.5,P=Array.from({length:n+1},(_,i)=>pt(i)),ax=cl(dd(s,S.asOf)/N,0,1);
+return`<svg viewBox="0 0 580 200" width="100%"><path d="M40 20V170H560" fill="none" stroke="#cbd5e1"/><polyline fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 3" points="${P.map(p=>X(p[0])+','+Y(p[1])).join(' ')}"/><polyline fill="none" stroke="#4f46e5" stroke-width="3" points="${X(0)},${Y(0)} ${X(ax)},${Y(m.prog)}"/><line x1="${X(ax)}" x2="${X(ax)}" y1="20" y2="170" stroke="#d97706" stroke-dasharray="3"/><circle cx="${X(ax)}" cy="${Y(m.prog)}" r="5" fill="#4f46e5"/><text x="46" y="16" font-size="11" fill="#64748b">Planned (dashed) vs Actual – ${f(m.plan,1)}% plan / ${f(m.prog,1)}% actual</text><text x="40" y="188" font-size="10" fill="#64748b">${s}</text><text x="560" y="188" font-size="10" fill="#64748b" text-anchor="end">${e}</text></svg>`}
+function bars(r,c1='#c7d2fe',c2='#4f46e5'){const mx=Math.max(...r.map(x=>Math.max(x.a,x.b)),.01);return`<svg viewBox="0 0 580 ${r.length*26+8}" width="100%">${r.map((x,i)=>`<text x="0" y="${i*26+16}" font-size="11" fill="#334155">${esc(x.l.slice(0,22))}</text><rect x="150" y="${i*26+4}" width="${x.a/mx*320}" height="8" rx="3" fill="${c1}"/><rect x="150" y="${i*26+13}" width="${x.b/mx*320}" height="8" rx="3" fill="${c2}"/><text x="${156+Math.max(x.a,x.b)/mx*320}" y="${i*26+18}" font-size="11" fill="#64748b">${f(x.a)} / ${f(x.b)}</text>`).join('')}</svg>`}
+function donut(m){const cats=[['On Track',/On Track|Ahead/,'#059669'],['Complete',/Complete/,'#94a3b8'],['Behind',/^Behind/,'#d97706'],['At Risk',/Risk/,'#dc2626'],['Not Started',/Past/,'#7c3aed']],tot=m.t.length||1;let o=0,R=50,C=2*Math.PI*R;
+const seg=cats.map(([n,r,c])=>{const k=m.t.filter(x=>r.test(x.st)).length,l=k/tot*C,s=`<circle r="${R}" cx="70" cy="70" fill="none" stroke="${c}" stroke-width="22" stroke-dasharray="${l} ${C-l}" stroke-dashoffset="${-o}" transform="rotate(-90 70 70)"/>`;o+=l;return{n,c,k,s}});
+return`<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><svg viewBox="0 0 140 140" width="140">${seg.map(x=>x.s).join('')}<text x="70" y="75" text-anchor="middle" font-size="20" font-weight="700">${m.t.length}</text></svg><div>${seg.map(x=>`<div><i style="display:inline-block;width:10px;height:10px;background:${x.c};border-radius:3px"></i> ${x.n}: <b>${x.k}</b></div>`).join('')}</div></div>`}
+
+/* ---------- Render ---------- */
+const TABS=[['ov','Overview & Analytics'],['sch','Schedule & WBS'],['bud','Budget & Cost Control'],['con','Contractors & Billing'],['rep','Weekly Report']];
+function render(){const m=calc();$('#asof').value=S.asOf;
+$('#kp').innerHTML=[['On-Time & Schedule',f(m.prog,1)+'%',`SPI <b>${f(m.spi)}</b> · ${m.spi>=.95?'<span class=pos>on baseline</span>':'<span class=neg>behind baseline</span>'}<br>Handover ${m.end} → projected <b>${m.proj}</b> (${m.slip>0?m.slip+' d slip':'no slip'})`],
+['Budget Utilised',f(m.sanc)+' Cr',`Spent ${f(m.spent)} + Committed ${f(m.comm)} + VO ${f(m.vo)} = <b>${f(m.fc)}</b><br>Headroom ${f(m.sanc-m.fc)} Cr · CPI <b>${f(m.cpi)}</b>`],
+['Contractors & RA Bills',m.act+' active',`Pending: <b>${m.pend.length}</b> bills · ₹${f(m.pendV)} Cr<br>Retention held ₹${f(m.ret)} Cr`],
+['Open Risks & Delays',m.late.length,`${m.crit.length} on critical path<br>${m.late[0]?'Worst: '+esc(m.late[0].name):'No delays'}`]].map(k=>`<div class="card"><div class="mu">${k[0]}</div><div class="kv">${k[1]}</div><div class="mu" style="line-height:1.7">${k[2]}</div></div>`).join('');
+$('#tb').innerHTML=TABS.map(t=>`<button class="${tab==t[0]?'on':''}" onclick="tab='${t[0]}';render()">${t[1]}</button>`).join('');
+$('#main').innerHTML=({ov:vOv,sch:vSch,bud:vBud,con:vCon,rep:vRep})[tab](m)}
+function vOv(m){const pk={};S.boq.forEach(b=>{const p=pk[b.pkg]=pk[b.pkg]||{l:b.pkg,a:0,b:0};p.a+=+b.sanc;p.b+=b.spent+b.comm+b.vo});
+return`<div class="grid g2"><div class="card"><h3>Planned vs Actual S-Curve</h3>${scurve(m)}</div><div class="card"><h3>On-Time vs Delayed Tasks</h3>${donut(m)}</div>
+<div class="card"><h3>Budget by Package (₹ Cr: sanctioned / forecast)</h3>${bars(Object.values(pk))}</div>
+<div class="card"><h3>Contractor Billing vs Retention (₹ Cr)</h3>${bars(S.cons.map(c=>({l:c.name,a:c.billed,b:c.billed*c.ret/100})),'#bae6fd','#0284c7')}</div></div>
+<div class="card" style="margin-top:12px"><h3>⚠ On-Time Watchlist</h3><div class="tw"><table><tr><th>Task</th><th>Package</th><th>Expected</th><th>Actual</th><th>Variance</th><th>Status</th></tr>${m.late.slice(0,8).map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.pkg)}</td><td>${f(x.exp,0)}%</td><td>${x.pct}%</td><td class="neg">${x.vd} d</td><td><span class="b ${bc(x.st)}">${x.st}</span></td></tr>`).join('')||'<tr><td colspan=6>All tasks on time ✅</td></tr>'}</table></div></div>`}
+function rows(){const m=calc(),q=F.q.toLowerCase();return m.t.filter(x=>(!q||(x.name+x.pkg).toLowerCase().includes(q))&&(!F.st||x.st.startsWith(F.st))&&(!F.cr||x.crit)).map(x=>`<tr><td>${esc(x.name)} ${x.crit?'<span class="b bad">CP</span>':''}</td><td>${esc(x.pkg)}</td><td>${x.ps}</td><td>${x.pf}</td><td>${f(x.exp,0)}%</td>
+<td><div style="display:flex;gap:6px;align-items:center"><input type="range" min="0" max="100" value="${x.pct}" style="width:90px" onchange="setP('${x.id}',this.value)"><b>${x.pct}%</b></div></td><td class="${x.vd<0?'neg':'pos'}">${x.vd>0?'+':''}${x.vd} d</td><td><span class="b ${bc(x.st)}">${x.st}</span></td><td><button onclick="ed('tasks','${x.id}')">Edit</button> <button onclick="del('tasks','${x.id}')">✕</button></td></tr>`).join('')}
+function vSch(){return`<div class="card"><div class="bar"><input placeholder="Search tasks…" value="${esc(F.q)}" oninput="F.q=this.value;$('#tr').innerHTML=rows()"><select onchange="F.st=this.value;$('#tr').innerHTML=rows()"><option value="">All status</option>${['On Track','Ahead','Behind','At Risk','Not Started','Complete'].map(s=>`<option ${F.st==s?'selected':''}>${s}</option>`).join('')}</select><label><input type="checkbox" ${F.cr?'checked':''} onchange="F.cr=this.checked;$('#tr').innerHTML=rows()"> Critical path</label><span style="flex:1"></span><button onclick="onTrack()">✓ Mark On-Track for As-Of Date</button><button class="p" onclick="ed('tasks')">+ Task</button></div>
+<div class="tw"><table><thead><tr><th>Task</th><th>Package</th><th>Start</th><th>Finish</th><th>Expected</th><th>Actual</th><th>Variance</th><th>Status</th><th></th></tr></thead><tbody id="tr">${rows()}</tbody></table></div></div>`}
+function vBud(m){return`<div class="card"><div class="bar"><b>BOQ & Cost Control (₹ Cr)</b><span style="flex:1"></span><button class="p" onclick="ed('boq')">+ BOQ / Variation</button></div><div class="tw"><table><tr><th>Item</th><th>Package</th><th>Sanctioned</th><th>Spent</th><th>Committed</th><th>Variation</th><th>Forecast</th><th>Variance</th><th>% Utilised</th><th></th></tr>${S.boq.map(b=>{const fc=b.spent+b.comm+b.vo,u=b.sanc?fc/b.sanc*100:0;return`<tr><td>${esc(b.item)}</td><td>${esc(b.pkg)}</td><td>${f(b.sanc)}</td><td>${f(b.spent)}</td><td>${f(b.comm)}</td><td>${f(b.vo)}</td><td>${f(fc)}</td><td class="${b.sanc-fc<0?'neg':'pos'}">${f(b.sanc-fc)}</td><td><div class="pb"><i style="width:${cl(u)}%;background:${u>100?'#dc2626':u>85?'#d97706':'#4f46e5'}"></i></div>${f(u,0)}%</td><td><button onclick="ed('boq','${b.id}')">Edit</button> <button onclick="del('boq','${b.id}')">✕</button></td></tr>`}).join('')}
+<tr style="font-weight:700"><td colspan=2>Total</td><td>${f(m.sanc)}</td><td>${f(m.spent)}</td><td>${f(m.comm)}</td><td>${f(m.vo)}</td><td>${f(m.fc)}</td><td>${f(m.sanc-m.fc)}</td><td colspan=2>CPI ${f(m.cpi)}</td></tr></table></div></div>`}
+function vCon(){return`<div class="card"><div class="bar"><b>Contractors & RA Bills (₹ Cr)</b><span style="flex:1"></span><button class="p" onclick="ed('cons')">+ Contractor</button></div><div class="tw"><table><tr><th>Contractor</th><th>Trade</th><th>Contract</th><th>Billed</th><th>% Billed</th><th>RA Bill</th><th>Status</th><th>Ret %</th><th>Retention</th><th></th></tr>${S.cons.map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.trade)}</td><td>${f(c.value)}</td><td>${f(c.billed)}</td><td>${f(c.billed/c.value*100,0)}%</td><td>${f(c.ra)}</td>
+<td><select onchange="setS('${c.id}',this.value)">${RA.map(s=>`<option ${s==c.status?'selected':''}>${s}</option>`).join('')}</select></td><td>${c.ret}%</td><td>${f(c.billed*c.ret/100)}</td><td><button onclick="ed('cons','${c.id}')">Edit</button> <button onclick="del('cons','${c.id}')">✕</button></td></tr>`).join('')}</table></div></div>`}
+function report(m){const L=m.late.slice(0,5),done=m.t.filter(x=>x.st=='Complete').slice(-5),mit=x=>/Past/.test(x.st)?'Issue start notice; mobilise crew within 3 days':x.crit?'Add shift/crew, daily review with contractor head':'Re-sequence & weekly recovery plan';
+return`# Masa Hotel, Andheri – Weekly Progress Report
+Week ending: ${S.asOf} | Turnkey Civil & Interior | Budget ₹${f(m.sanc)} Cr | 10 Lac Sq.Ft.
+
+## 1. On-Time Status & Baseline Variance
+- Overall progress: ${f(m.prog,1)}% vs planned ${f(m.plan,1)}%
+- SPI: ${f(m.spi)} | CPI: ${f(m.cpi)}
+- Baseline handover: ${m.end} | Projected: ${m.proj} (${m.slip>0?m.slip+' days slippage':'on schedule'})
+- Delayed/at-risk tasks: ${m.late.length} (${m.crit.length} critical path)
+
+## 2. Key Milestones Achieved
+${done.map(x=>'- '+x.name+' (100%)').join('\n')||'- None this period'}
+
+## 3. Budget Burn & Variation Summary
+- Spent ₹${f(m.spent)} Cr | Committed ₹${f(m.comm)} Cr | Variations ₹${f(m.vo)} Cr
+- Forecast ₹${f(m.fc)} Cr vs sanctioned ₹${f(m.sanc)} Cr | Headroom ₹${f(m.sanc-m.fc)} Cr
+
+## 4. Contractor RA Bills & Site Actions
+- Pending RA bills: ${m.pend.length} worth ₹${f(m.pendV)} Cr | Retention held ₹${f(m.ret)} Cr
+${m.pend.map(c=>`- ${c.name} (${c.trade}): ₹${f(c.ra)} Cr – ${c.status}`).join('\n')}
+
+## 5. Top Risks & Mitigations
+${L.map((x,i)=>`${i+1}. ${x.name} – ${x.st}, ${x.vd} d vs plan. Mitigation: ${mit(x)}`).join('\n')||'No major risks.'}`}
+let cur='';
+function vRep(m){cur=cur||report(m);return`<div class="card"><div class="bar np"><button class="p" onclick="cur=report(calc());render()">⚡ Generate report</button><button onclick="navigator.clipboard.writeText(cur)">Copy</button><button onclick="dl(cur,'weekly-report-'+S.asOf+'.md','text/markdown')">Download .md</button><button onclick="window.print()">Print</button><button onclick="S.reports.unshift({id:uid(),d:S.asOf,md:cur});save()">Save to history</button></div><pre>${esc(cur)}</pre></div>
+<div class="card np" style="margin-top:12px"><h3>Saved Report History</h3>${S.reports.map(r=>`<div class="bar"><b>${r.d}</b><button onclick="cur=S.reports.find(x=>x.id=='${r.id}').md;render()">Open</button><button onclick="S.reports=S.reports.filter(x=>x.id!='${r.id}');save()">✕</button></div>`).join('')||'<span class="mu">No saved reports yet.</span>'}</div>`}
+
+/* ---------- Actions & forms ---------- */
+const setP=(id,v)=>{S.tasks.find(x=>x.id==id).pct=+v;save()},setS=(id,v)=>{S.cons.find(x=>x.id==id).status=v;save()};
+const onTrack=()=>{calc().t.forEach(x=>{S.tasks.find(y=>y.id==x.id).pct=Math.round(x.exp)});save()};
+const del=(k,id)=>{if(confirm('Delete?')){S[k]=S[k].filter(x=>x.id!=id);save()}};
+const FD={tasks:[['name','Task Name'],['pkg','Package / Trade'],['ps','Planned Start','date'],['pf','Planned Finish','date'],['pct','Actual %','number'],['crit','Critical Path','check']],
+boq:[['item','BOQ Item'],['pkg','Package'],['sanc','Sanctioned (₹ Cr)','number'],['spent','Spent','number'],['comm','Committed','number'],['vo','Variation Orders','number']],
+cons:[['name','Contractor'],['trade','Trade'],['value','Contract Value (₹ Cr)','number'],['billed','Billed to Date','number'],['ra','Pending RA Bill','number'],['status','RA Status','sel'],['ret','Retention %','number']]};
+function ed(k,id){const o=S[k].find(x=>x.id==id)||{};$('#mb').innerHTML=`<h3>${id?'Edit':'Add'}</h3>${FD[k].map(([n,l,t])=>`<div class="fr"><label>${l}</label>${t=='sel'?`<select id="f_${n}">${RA.map(s=>`<option ${o[n]==s?'selected':''}>${s}</option>`).join('')}</select>`:t=='check'?`<input type="checkbox" id="f_${n}" ${o[n]?'checked':''}>`:`<input id="f_${n}" type="${t||'text'}" step="any" value="${esc(o[n]??'')}">`}</div>`).join('')}<div class="bar" style="margin-top:12px"><button class="p" id="sv">Save</button><button onclick="cm()">Cancel</button></div>`;
+$('#md').classList.add('s');$('#sv').onclick=()=>{const r=id?o:{id:uid()};FD[k].forEach(([n,,t])=>{const e=$('#f_'+n);r[n]=t=='check'?e.checked:t=='number'?(+e.value||0):e.value});if(!id)S[k].push(r);cm();save()}}
+const cm=()=>$('#md').classList.remove('s');
+function dl(txt,name,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;a.click()}
+const bak=()=>dl(JSON.stringify(S,null,1),'masa-tracker-backup.json','application/json');
+const AOA={Schedule:[['Task Name','Package / Trade','Planned Start','Planned Finish','Actual %','Critical Path'],['Slab Casting L5','Civil','2026-12-01','2026-12-20',40,'Yes']],BOQ:[['BOQ Item','Package','Sanctioned','Spent','Committed','Variation'],['Marble Flooring','Interior',2.5,.4,1,.05]],Contractors:[['Contractor','Trade','Contract Value','Billed to Date','RA Bill Amount','RA Status','Retention %'],['ABC Interiors','Interior',3,.8,.2,'Submitted',5]]};
+const tplX=()=>{const wb=XLSX.utils.book_new();for(const k in AOA)XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(AOA[k]),k);XLSX.writeFile(wb,'masa-tracker-template.xlsx')},tplC=()=>dl(AOA.Schedule.map(r=>r.join(',')).join('\n'),'schedule-sample.csv','text/csv');
+
+/* ---------- Import ---------- */
+const MF={tasks:[['name','Task Name',/task|activity|^name|desc/],['pkg','Package / Trade',/package|trade|discipline|phase/],['ps','Planned Start',/start/],['pf','Planned Finish',/finish|end/],['pct','Actual %',/actual|complete|progress|percent/],['crit','Critical Path',/crit/]],
+boq:[['item','BOQ Item',/item|boq|desc|name/],['pkg','Package',/package|trade|disc/],['sanc','Sanctioned',/sanc|budget|amount|^cost/],['spent','Spent',/spent|actual/],['comm','Committed',/commit/],['vo','Variation',/variat|^vo/]],
+cons:[['name','Contractor',/contractor|vendor|name/],['trade','Trade',/trade|scope/],['value','Contract Value',/value|contract/],['billed','Billed to Date',/billed|certified/],['ra','RA Bill Amount',/ra.*amount|pending|bill amount/],['status','RA Status',/status/],['ret','Retention %',/reten/]]};
+const NM={tasks:'Schedule / WBS',boq:'BOQ / Budget',cons:'Contractors / RA'};
+let I={};
+const num=v=>parseFloat(String(v).replace(/[₹,\s%]/g,''))||0;
+function dv(v){if(v instanceof Date)return iso(new Date(v.getTime()+432e5));if(typeof v=='number'&&v>20000)return iso(new Date(Math.round((v-25569)*864e5)+432e5));const d=new Date(v);return isNaN(d)?String(v):iso(d)}
+function guess(name,h){const s=(name+' '+h.join(' ')).toLowerCase();return/sched|wbs|task|planned|finish/.test(s)?'tasks':/contract|vendor|retention|ra /.test(s)?'cons':/boq|budget|sanction|spent/.test(s)?'boq':'tasks'}
+function auto(type,h){const used=new Set(),m={};MF[type].forEach(([k,,re])=>{const i=h.findIndex((x,j)=>!used.has(j)&&re.test(String(x).toLowerCase()));if(i>=0){used.add(i);m[k]=i}});return m}
+function conv(type,r,m){const o={id:uid()};MF[type].forEach(([k])=>{let v=m[k]==null?'':r[m[k]];if(['ps','pf'].includes(k))v=v===''?today():dv(v);else if(k=='pct'){const p=typeof v=='number'&&v>0&&v<1;v=cl(num(v)*(p?100:1))}else if(k=='crit')v=/^(y|yes|true|1|crit)/i.test(String(v));else if(['sanc','spent','comm','vo','value','billed','ra','ret'].includes(k))v=num(v);else if(k=='status')v=RA.find(s=>s.toLowerCase()==String(v).toLowerCase())||'Draft';else v=String(v);o[k]=v});return o}
+async function pick(file){if(!file)return;const ext=file.name.split('.').pop().toLowerCase();I={file:file.name};
+try{if(/xlsx|xls|csv/.test(ext)){I.wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true});I.sheet=I.wb.SheetNames[0];load()}
+else{const tx=await file.text();if(ext=='json'){const j=JSON.parse(tx);if(j.tasks&&j.boq){if(confirm('Restore full project snapshot?')){S=j;save()}return}I.hdr=Object.keys(j[0]||{});I.rows=j.map(o=>I.hdr.map(h=>o[h]));I.type=guess('',I.hdr)}
+else{const x=new DOMParser().parseFromString(tx,'text/xml'),ns=[...x.getElementsByTagName('Task')].filter(n=>n.getElementsByTagName('Name')[0]),g=(n,t)=>n.getElementsByTagName(t)[0]?.textContent||'';I.hdr=['Name','Start','Finish','PercentComplete','Critical','Cost','ActualCost'];I.rows=ns.map(n=>I.hdr.map(h=>g(n,h)));I.type='tasks'}I.map=auto(I.type,I.hdr)}
+mapper()}catch(e){alert('Could not read file: '+e.message)}}
+function load(){const ws=I.wb.Sheets[I.sheet],a=XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:true});I.hdr=(a[0]||[]).map(String);I.rows=a.slice(1).filter(r=>r.some(c=>c!==''));I.type=guess(I.sheet,I.hdr);I.map=auto(I.type,I.hdr)}
+function mapper(){const o=i=>I.hdr.map((h,j)=>`<option value="${j}" ${i===j?'selected':''}>${esc(h)}</option>`).join('');
+const pv=I.rows.slice(0,4).map(r=>conv(I.type,r,I.map));
+$('#mb').innerHTML=`<h3>Import: ${esc(I.file)} (${I.rows.length} rows)</h3><div class="bar">${I.wb?`Sheet <select onchange="I.sheet=this.value;load();mapper()">${I.wb.SheetNames.map(s=>`<option ${s==I.sheet?'selected':''}>${esc(s)}</option>`).join('')}</select>`:''} Load as <select onchange="I.type=this.value;I.map=auto(I.type,I.hdr);mapper()">${Object.keys(NM).map(k=>`<option value="${k}" ${k==I.type?'selected':''}>${NM[k]}</option>`).join('')}</select></div>
+<div class="mu">Column mapping (auto-matched, adjust if needed). Currency in ₹ Cr.</div>${MF[I.type].map(([k,l])=>`<div class="fr"><label>${l}</label><select onchange="I.map['${k}']=this.value===''?null:+this.value;mapper()"><option value="">— none —</option>${o(I.map[k])}</select></div>`).join('')}
+<div class="tw" style="margin-top:8px"><table style="min-width:0"><tr>${MF[I.type].map(x=>`<th>${x[1]}</th>`).join('')}</tr>${pv.map(r=>`<tr>${MF[I.type].map(([k])=>`<td>${esc(r[k])}</td>`).join('')}</tr>`).join('')}</table></div>
+<div class="bar" style="margin-top:12px"><label><input type="radio" name="md" value="r" checked> Replace existing</label><label><input type="radio" name="md" value="a"> Append / merge</label></div>
+<div class="bar"><button class="p" onclick="doImp()">Import</button>${I.wb?'<button onclick="impAll()">Auto-import all recognised sheets</button>':''}<button onclick="cm()">Cancel</button></div>`;$('#md').classList.add('s')}
+function apply(type,hdr,rows,map,rep){const k=type,n=rows.map(r=>conv(type,r,map));S[k]=rep?n:S[k].concat(n)}
+function doImp(){apply(I.type,I.hdr,I.rows,I.map,document.querySelector('[name=md]:checked').value=='r');cm();save()}
+function impAll(){const rep=document.querySelector('[name=md]:checked').value=='r';I.wb.SheetNames.forEach(s=>{const a=XLSX.utils.sheet_to_json(I.wb.Sheets[s],{header:1,defval:'',raw:true}),h=(a[0]||[]).map(String),t=guess(s,h);apply(t,h,a.slice(1).filter(r=>r.some(c=>c!=='')),auto(t,h),rep)});cm();save()}
+render();
+</script></body></html>
